@@ -68,7 +68,7 @@
 		"typescript": "^5.8.2",
 		"typescript-eslint": "^8.50.1",
 		"@n8n/eslint-plugin-community-nodes": "^0.7.0",
-		"n8n-workflow": "1.111.0"
+		"n8n-workflow": "1.120.9"
 	},
 	"peerDependencies": {
 		"n8n-workflow": "*"
