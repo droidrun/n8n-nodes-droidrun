@@ -52,9 +52,11 @@ export class Mobilerun implements INodeType {
 							url: 'https://api.mobilerun.ai/v1/models',
 							returnFullResponse: true,
 						},
-					)) as { body?: { models?: Array<{ id: string }> } };
+					)) as {
+						body?: { data?: Array<{ id: string }>; models?: Array<{ id: string }> };
+					};
 
-					const models = response?.body?.models || [];
+					const models = response?.body?.data ?? response?.body?.models ?? [];
 					return models.map((model) => ({
 						name: model.id,
 						value: model.id,
@@ -85,12 +87,21 @@ export class Mobilerun implements INodeType {
 							returnFullResponse: true,
 						},
 					)) as {
-						body?: { items?: Array<{ id: string; name?: string; type?: string; state?: string }> };
+						body?: {
+							items?: Array<{
+								id: string;
+								name?: string;
+								type?: string;
+								platform?: string;
+								state?: string;
+							}> | null;
+						};
 					};
 
 					const devices = response?.body?.items || [];
 					const options = devices.map((device) => {
-						const typeStr = device.type ? ` (${device.type})` : '';
+						const details = [device.type, device.platform].filter(Boolean).join(', ');
+						const typeStr = details ? ` (${details})` : '';
 						const name = device.name
 							? `${device.name}${typeStr}`
 							: `${device.type || 'Device'} (${device.id.slice(0, 8)})`;
@@ -101,8 +112,8 @@ export class Mobilerun implements INodeType {
 					});
 					return options;
 				} catch (error) {
-					// Return empty option if API fails
-					return [{ name: 'Auto-Select Device', value: '' }];
+					// Return empty if API fails - user can enter the ID manually
+					return [];
 				}
 			},
 
