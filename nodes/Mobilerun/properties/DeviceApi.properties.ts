@@ -34,7 +34,7 @@ export const DeviceResources = (): INodeProperties[] => {
 				{
 					name: 'Create Device',
 					value: 'createDevice',
-					description: 'Provision a new device',
+					description: 'Provision a new device, which may incur charges',
 					action: 'Create device',
 					routing: {
 						request: {
@@ -173,16 +173,11 @@ export const DeviceResources = (): INodeProperties[] => {
 			displayName: 'Device Type',
 			name: 'type',
 			type: 'options',
-			// "Any" is kept first so the unfiltered choice is at the top
-			// eslint-disable-next-line n8n-nodes-base/node-param-options-type-unsorted-items
 			options: [
 				{ name: 'Any', value: '' },
 				{ name: 'Android Cloud Phone', value: 'android_cloud_phone' },
-				{ name: 'Android Emulator', value: 'android_emulator' },
-				{ name: 'Android Physical Phone', value: 'android_physical_phone' },
 				{ name: 'Device Slot', value: 'device_slot' },
-				{ name: 'iOS Simulator', value: 'ios_simulator' },
-				{ name: 'iOS Stealth Phone', value: 'ios_stealth_phone' },
+				{ name: 'iOS Phone', value: 'ios_phone' },
 			],
 			default: '',
 			displayOptions: {
@@ -351,11 +346,8 @@ export const DeviceResources = (): INodeProperties[] => {
 			type: 'options',
 			options: [
 				{ name: 'Android Cloud Phone', value: 'android_cloud_phone' },
-				{ name: 'Android Emulator', value: 'android_emulator' },
-				{ name: 'Android Physical Phone', value: 'android_physical_phone' },
 				{ name: 'Device Slot', value: 'device_slot' },
-				{ name: 'iOS Simulator', value: 'ios_simulator' },
-				{ name: 'iOS Stealth Phone', value: 'ios_stealth_phone' },
+				{ name: 'iOS Phone', value: 'ios_phone' },
 			],
 			default: 'android_cloud_phone',
 			displayOptions: {

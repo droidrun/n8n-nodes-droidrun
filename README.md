@@ -60,7 +60,7 @@ This node exposes the following resources and operations:
 ### Manage Task
 - **Run Task**: Run a task on a device.
   - Supports LLM model selection (fetched from LiteLLM endpoint).
-  - Optional device selection (fetched from API or manual entry).
+  - Device selection (fetched from API or manual entry).
   - Apps selection (fetched from API for dropdown).
   - Structured output support via JSON schema.
   - Optional file attachments.
@@ -108,13 +108,11 @@ matching the release workflow.
 npm ci --ignore-scripts
 npm run build
 npm run lint
-npm audit --audit-level=high
+npm audit --audit-level=high --omit=dev
 npm pack --dry-run
 ```
 
 Pull requests run these checks before release. Regenerate and commit the npm
 lockfile when updating dependencies.
 
-Security overrides retain the existing dependency major versions while selecting
-patched transitive packages. The n8n workflow development version matches the
-existing node API; consumers continue to provide their own peer dependency.
+The n8n workflow development version matches the existing node API; consumers continue to provide their own peer dependency.
