@@ -52,9 +52,11 @@ export class Mobilerun implements INodeType {
 							url: 'https://api.mobilerun.ai/v1/models',
 							returnFullResponse: true,
 						},
-					)) as { body?: { models?: Array<{ id: string }> } };
+					)) as {
+						body?: { data?: Array<{ id: string }>; models?: Array<{ id: string }> };
+					};
 
-					const models = response?.body?.models || [];
+					const models = response?.body?.data ?? response?.body?.models ?? [];
 					return models.map((model) => ({
 						name: model.id,
 						value: model.id,
@@ -110,8 +112,8 @@ export class Mobilerun implements INodeType {
 					});
 					return options;
 				} catch (error) {
-					// Return empty option if API fails
-					return [{ name: 'Auto-Select Device', value: '' }];
+					// Return empty if API fails - user can enter the ID manually
+					return [];
 				}
 			},
 

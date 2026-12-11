@@ -11,6 +11,8 @@ import {
 	JsonObject,
 } from 'n8n-workflow';
 
+// The n8n package scanner rejects usableAsTool on trigger nodes
+// eslint-disable-next-line @n8n/community-nodes/node-usable-as-tool
 export class MobilerunTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Mobilerun Trigger',
@@ -25,7 +27,6 @@ export class MobilerunTrigger implements INodeType {
 		},
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
-		usableAsTool: true,
 		credentials: [
 			{
 				name: 'mobilerunApi',
@@ -157,7 +158,11 @@ export class MobilerunTrigger implements INodeType {
 						url: `https://api.mobilerun.ai/v1/hooks/${staticData.hookId}/unsubscribe`,
 						returnFullResponse: true,
 					});
-				} catch (error) {}
+				} catch (error) {
+					this.logger.warn(
+						`[MOBILERUN] Could not unsubscribe webhook ${staticData.hookId}: ${(error as Error).message}`,
+					);
+				}
 
 				delete staticData.hookId;
 				return true;
