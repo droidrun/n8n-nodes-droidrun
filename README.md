@@ -59,7 +59,7 @@ This node exposes the following resources and operations:
 
 ### Manage Task
 - **Run Task**: Run a task on a device.
-  - Supports LLM model selection (fetched from LiteLLM endpoint).
+  - Supports LLM model selection (fetched from the Mobilerun API).
   - Device selection (fetched from API or manual entry).
   - Apps selection (fetched from API for dropdown).
   - Structured output support via JSON schema.
