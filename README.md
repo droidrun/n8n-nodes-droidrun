@@ -67,6 +67,9 @@ This node exposes the following resources and operations:
 - **Run Task and Wait**: Run a task and wait until it is completed, failed, or cancelled.
 - **Stop Task**: Stops a running task.
 
+### Mobilerun Trigger
+Starts a workflow when the selected task or device events happen, for example Task Completed or Task Failed. Activating the workflow registers a webhook in Mobilerun and deactivating it removes the webhook. Every delivery is checked against the webhook signing secret, so requests without a valid signature are rejected. Your n8n instance must be reachable from the internet, and the API key needs full access.
+
 ## Credentials
 
 This node requires a MobileRun API Token.
