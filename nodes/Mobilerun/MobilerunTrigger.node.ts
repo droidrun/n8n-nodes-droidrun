@@ -20,6 +20,7 @@ interface WebhookSubscription {
 	id?: string;
 	url?: string | null;
 	state?: string;
+	health?: string;
 	eventTypes?: string[];
 	secret?: string;
 }
@@ -200,9 +201,11 @@ export class MobilerunTrigger implements INodeType {
 				const events = [...(this.getNodeParameter('events') as string[])].sort();
 				const subscribed = [...(webhook?.eventTypes ?? [])].sort();
 
+				// A blocked endpoint gets no deliveries until it is recreated or re-enabled
 				return (
 					webhook?.url === this.getNodeWebhookUrl('default') &&
 					webhook?.state === 'ACTIVE' &&
+					webhook?.health !== 'blocked' &&
 					events.join(',') === subscribed.join(',')
 				);
 			},

@@ -41,12 +41,12 @@ export const DeviceResources = (): INodeProperties[] => {
 							method: 'POST',
 							url: 'devices',
 							body: {
-								androidVersion:
-									'={{ $parameter.additionalFields?.androidVersion !== undefined && $parameter.additionalFields.androidVersion !== null ? $parameter.additionalFields.androidVersion : undefined }}',
+								androidVersion: '={{ $parameter.additionalFields?.androidVersion || undefined }}',
 								apps: '={{ ((list) => list.length ? list : undefined)(String($parameter.additionalFields?.apps ?? "").split(",").map((s) => s.trim()).filter((s) => s)) }}',
 								carrier:
 									'={{ $parameter.additionalFields?.carrier?.carrierValues ? { GsmOperatorAlpha: $parameter.additionalFields.carrier.carrierValues.gsmOperatorAlpha, GsmOperatorNumeric: $parameter.additionalFields.carrier.carrierValues.gsmOperatorNumeric, GsmSimOperatorAlpha: $parameter.additionalFields.carrier.carrierValues.gsmSimOperatorAlpha, GsmSimOperatorNumeric: $parameter.additionalFields.carrier.carrierValues.gsmSimOperatorNumeric, GsmSimOperatorIsoCountry: $parameter.additionalFields.carrier.carrierValues.gsmSimOperatorIsoCountry, PersistSysTimezone: $parameter.additionalFields.carrier.carrierValues.persistSysTimezone } : undefined }}',
-								files: '={{ ((list) => list.length ? list : undefined)(String($parameter.additionalFields?.files ?? "").split(",").map((s) => s.trim()).filter((s) => s)) }}',
+								files:
+									'={{ ((list) => list.length ? list : undefined)(String($parameter.additionalFields?.files ?? "").split(",").map((s) => s.trim()).filter((s) => s)) }}',
 								identifiers:
 									'={{ ((v) => v && typeof v === "object" && Object.keys(v).length ? v : undefined)(((o) => o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter((e) => e[1] !== "" && e[1] !== null && e[1] !== undefined)) : o)(typeof $parameter.additionalFields?.identifiers === "string" ? ($parameter.additionalFields.identifiers.trim() ? JSON.parse($parameter.additionalFields.identifiers) : undefined) : $parameter.additionalFields?.identifiers)) }}',
 								locale: '={{ $parameter.additionalFields?.locale || undefined }}',
@@ -54,7 +54,7 @@ export const DeviceResources = (): INodeProperties[] => {
 									'={{ $parameter.additionalFields?.location?.locationValues ? { latitude: $parameter.additionalFields.location.locationValues.latitude, longitude: $parameter.additionalFields.location.locationValues.longitude } : undefined }}',
 								name: '={{ $parameter.additionalFields?.name || undefined }}',
 								proxy:
-									'={{ $parameter.additionalFields?.proxy?.proxyValues ? ((p) => ({ smartIp: p.smartIp, name: p.proxyMode === "preconfigured" ? p.proxyName || undefined : undefined, socks5: p.proxyMode === "socks5" ? { host: p.proxyHost, port: p.proxyPort, user: p.proxyUser || undefined, password: p.proxyPassword || undefined } : undefined, connect: p.proxyMode === "connectCountry" ? { country: p.connectCountry } : p.proxyMode === "connectId" ? { id: p.connectId } : undefined }))($parameter.additionalFields.proxy.proxyValues) : undefined }}',
+									'={{ $parameter.additionalFields?.proxy?.proxyValues ? ((p) => ({ smartIp: p.smartIp, name: p.proxyMode === "preconfigured" ? p.proxyName || undefined : undefined, socks5: p.proxyMode === "socks5" ? { host: p.proxyHost, port: p.proxyPort, user: p.proxyUser || "", password: p.proxyPassword || "" } : undefined, connect: p.proxyMode === "connectCountry" ? { country: p.connectCountry } : p.proxyMode === "connectId" ? { id: p.connectId } : undefined }))($parameter.additionalFields.proxy.proxyValues) : undefined }}',
 								timezone: '={{ $parameter.additionalFields?.timezone || undefined }}',
 							},
 						},
@@ -151,6 +151,7 @@ export const DeviceResources = (): INodeProperties[] => {
 				{ name: 'Rebooting', value: 'rebooting' },
 				{ name: 'Resetting', value: 'resetting' },
 				{ name: 'Stopped', value: 'stopped' },
+				{ name: 'Stopping', value: 'stopping' },
 				{ name: 'Terminated', value: 'terminated' },
 				{ name: 'Unknown', value: 'unknown' },
 			],
