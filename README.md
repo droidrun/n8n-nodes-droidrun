@@ -29,6 +29,7 @@ This node exposes the following resources and operations:
 
 ### Device
 - **Connect Proxy**: Connect a proxy to the device.
+- **Create Device**: Provision a new device. Choose the device type, country, profile and billing mode, and optionally set name, Android version, locale, timezone, apps, files, location, carrier, identifiers and proxy.
 - **Delete Device**: Delete a specific device.
 - **Disconnect Proxy**: Disconnect the proxy from the device.
 - **Get Device**: Get details of a specific device.
@@ -58,13 +59,16 @@ This node exposes the following resources and operations:
 
 ### Manage Task
 - **Run Task**: Run a task on a device.
-  - Supports LLM model selection (fetched from LiteLLM endpoint).
-  - Optional device selection (fetched from API or manual entry).
+  - Supports LLM model selection (fetched from the Mobilerun API).
+  - Device selection (fetched from API or manual entry).
   - Apps selection (fetched from API for dropdown).
   - Structured output support via JSON schema.
   - Optional file attachments.
 - **Run Task and Wait**: Run a task and wait until it is completed, failed, or cancelled.
 - **Stop Task**: Stops a running task.
+
+### Mobilerun Trigger
+Starts a workflow when the selected task or device events happen, for example Task Completed or Task Failed. Activating the workflow registers a webhook in Mobilerun and deactivating it removes the webhook. Every delivery is checked against the webhook signing secret, so requests without a valid signature are rejected. Your n8n instance must be reachable from the internet, and the API key needs full access.
 
 ## Credentials
 
@@ -107,13 +111,11 @@ matching the release workflow.
 npm ci --ignore-scripts
 npm run build
 npm run lint
-npm audit --audit-level=high
+npm audit --audit-level=high --omit=dev
 npm pack --dry-run
 ```
 
 Pull requests run these checks before release. Regenerate and commit the npm
 lockfile when updating dependencies.
 
-Security overrides retain the existing dependency major versions while selecting
-patched transitive packages. The n8n workflow development version matches the
-existing node API; consumers continue to provide their own peer dependency.
+The n8n workflow development version matches the existing node API; consumers continue to provide their own peer dependency.
