@@ -100,6 +100,10 @@ Reference: `https://docs.mobilerun.ai/api-reference/`
 
 ## Version history
 
+- 1.3.0: Adds Create Device. The Mobilerun Trigger now uses the `/v1/webhooks` API, which changes existing workflows:
+  - It starts on completed and failed tasks only by default. Select the other events in the node if you need them.
+  - The payload has a new shape, so check any expressions that read the trigger output.
+  - Deactivate and activate the workflow again after updating so the new webhook gets registered.
 - 1.0.3: Initial public release of the Tasks node
 
 ## Development checks
