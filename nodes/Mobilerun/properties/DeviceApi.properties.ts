@@ -1,4 +1,92 @@
-import { INodeProperties } from 'n8n-workflow';
+import {
+	IDataObject,
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	INodeProperties,
+	NodeOperationError,
+} from 'n8n-workflow';
+
+const IDENTIFIER_FIELDS = [
+	'BootloaderSerialNumber',
+	'IdentifierAndroidID',
+	'IdentifierAppSetID',
+	'IdentifierBluetoothMAC',
+	'IdentifierGAID',
+	'IdentifierGSFID',
+	'IdentifierICCID',
+	'IdentifierIMEI',
+	'IdentifierIMSI',
+	'IdentifierMEID',
+	'IdentifierMediaDRMID',
+	'IdentifierPhoneNumber',
+	'IdentifierSerial',
+	'IdentifierWifiMAC',
+	'SerialNumber',
+];
+
+const isEmpty = (value: unknown): boolean =>
+	value === undefined || value === null || String(value).trim() === '';
+
+const parseIdentifiers = (context: IExecuteSingleFunctions): IDataObject | undefined => {
+	const { identifiers: value } = context.getNodeParameter('additionalFields', {}) as IDataObject;
+	if (isEmpty(value)) return undefined;
+
+	let identifiers: unknown = value;
+	if (typeof value === 'string') {
+		try {
+			identifiers = JSON.parse(value);
+		} catch {
+			throw new NodeOperationError(context.getNode(), 'Identifiers is not valid JSON.', {
+				itemIndex: context.getItemIndex(),
+			});
+		}
+	}
+	if (typeof identifiers !== 'object' || identifiers === null || Array.isArray(identifiers)) {
+		throw new NodeOperationError(context.getNode(), 'Identifiers must be a JSON object.', {
+			itemIndex: context.getItemIndex(),
+		});
+	}
+
+	// The field starts with every identifier empty, which means none were set
+	const fields = identifiers as IDataObject;
+	if (Object.values(fields).every(isEmpty)) return undefined;
+
+	const missing = IDENTIFIER_FIELDS.filter((field) => isEmpty(fields[field]));
+	if (missing.length) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`Identifiers needs all ${IDENTIFIER_FIELDS.length} fields. Missing: ${missing.join(', ')}`,
+			{ itemIndex: context.getItemIndex() },
+		);
+	}
+	return fields;
+};
+
+async function prepareCreateDevice(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const identifiers = parseIdentifiers(this);
+	if (identifiers) {
+		requestOptions.body = { ...(requestOptions.body as IDataObject), identifiers };
+	}
+
+	// Stays the same when n8n retries the node, so a retry cannot create a second billed device
+	const executionId = this.getExecutionId();
+	if (executionId) {
+		requestOptions.headers = {
+			...requestOptions.headers,
+			'Idempotency-Key': [
+				this.getWorkflow().id,
+				executionId,
+				this.getNode().id,
+				this.evaluateExpression('{{ $runIndex }}', this.getItemIndex()),
+				this.getItemIndex(),
+			].join('-'),
+		};
+	}
+	return requestOptions;
+}
 
 export const DeviceResources = (): INodeProperties[] => {
 	return [
@@ -47,8 +135,6 @@ export const DeviceResources = (): INodeProperties[] => {
 									'={{ $parameter.additionalFields?.carrier?.carrierValues ? { GsmOperatorAlpha: $parameter.additionalFields.carrier.carrierValues.gsmOperatorAlpha, GsmOperatorNumeric: $parameter.additionalFields.carrier.carrierValues.gsmOperatorNumeric, GsmSimOperatorAlpha: $parameter.additionalFields.carrier.carrierValues.gsmSimOperatorAlpha, GsmSimOperatorNumeric: $parameter.additionalFields.carrier.carrierValues.gsmSimOperatorNumeric, GsmSimOperatorIsoCountry: $parameter.additionalFields.carrier.carrierValues.gsmSimOperatorIsoCountry, PersistSysTimezone: $parameter.additionalFields.carrier.carrierValues.persistSysTimezone } : undefined }}',
 								files:
 									'={{ ((list) => list.length ? list : undefined)(String($parameter.additionalFields?.files ?? "").split(",").map((s) => s.trim()).filter((s) => s)) }}',
-								identifiers:
-									'={{ ((v) => v && typeof v === "object" && Object.keys(v).length ? v : undefined)(((o) => o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter((e) => e[1] !== "" && e[1] !== null && e[1] !== undefined)) : o)(typeof $parameter.additionalFields?.identifiers === "string" ? ($parameter.additionalFields.identifiers.trim() ? JSON.parse($parameter.additionalFields.identifiers) : undefined) : $parameter.additionalFields?.identifiers)) }}',
 								locale: '={{ $parameter.additionalFields?.locale || undefined }}',
 								location:
 									'={{ $parameter.additionalFields?.location?.locationValues ? { latitude: $parameter.additionalFields.location.locationValues.latitude, longitude: $parameter.additionalFields.location.locationValues.longitude } : undefined }}',
@@ -58,6 +144,7 @@ export const DeviceResources = (): INodeProperties[] => {
 								timezone: '={{ $parameter.additionalFields?.timezone || undefined }}',
 							},
 						},
+						send: { preSend: [prepareCreateDevice] },
 					},
 				},
 				{
@@ -546,9 +633,12 @@ export const DeviceResources = (): INodeProperties[] => {
 					typeOptions: {
 						rows: 10,
 					},
-					default:
-						'{\n  "BootloaderSerialNumber": "",\n  "IdentifierAndroidID": "",\n  "IdentifierAppSetID": "",\n  "IdentifierBluetoothMAC": "",\n  "IdentifierGAID": "",\n  "IdentifierGSFID": "",\n  "IdentifierICCID": "",\n  "IdentifierIMEI": "",\n  "IdentifierIMSI": "",\n  "IdentifierMEID": "",\n  "IdentifierMediaDRMID": "",\n  "IdentifierPhoneNumber": "",\n  "IdentifierSerial": "",\n  "IdentifierWifiMAC": "",\n  "SerialNumber": ""\n}',
-					description: 'Device identifiers object. All 15 fields are required by the API.',
+					default: JSON.stringify(
+						Object.fromEntries(IDENTIFIER_FIELDS.map((field) => [field, ''])),
+						null,
+						2,
+					),
+					description: 'Device identifiers object. Fill in all 15 fields, or leave them all empty.',
 				},
 				{
 					displayName: 'Locale',
