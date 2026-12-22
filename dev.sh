@@ -6,4 +6,4 @@ export N8N_LOG_OUTPUT="console,file"
 export N8N_LOG_FILE_LOCATION="./n8n.log"
 export N8N_LOG_LEVEL=debug
 
-pnpm dev
+npm run dev

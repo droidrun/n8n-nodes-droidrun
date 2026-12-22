@@ -22,6 +22,6 @@ jobs:
       - run: npm ci --ignore-scripts --audit=false --fund=false
 
       # publish (triggert prepublishOnly: build + lint)
-      - run: npm publish --provenance --access public
+      - run: npm publish -w @mobilerun/n8n-nodes-mobilerun --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

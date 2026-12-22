@@ -71,6 +71,7 @@ export class Mobilerun implements INodeType {
 						{ name: 'MobileRun Mobile Agent Thinking', value: 'mobilerun/mobile-agent-thinking' },
 						{ name: 'OpenAI GPT-5.4', value: 'openai/gpt-5.4' },
 						{ name: 'OpenAI GPT-5.4 Mini', value: 'openai/gpt-5.4-mini' },
+						{ name: 'OpenAI GPT-6 Luna', value: 'openai/gpt-6-luna' },
 						{ name: 'xAI Grok 4.3', value: 'x-ai/grok-4.3' },
 					];
 				}
