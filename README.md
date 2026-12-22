@@ -29,6 +29,7 @@ This node exposes the following resources and operations:
 
 ### Device
 - **Connect Proxy**: Connect a proxy to the device.
+- **Create Device**: Provision a new device. Choose the device type, country, profile and billing mode, and optionally set name, Android version, locale, timezone, apps, files, location, carrier, identifiers and proxy.
 - **Delete Device**: Delete a specific device.
 - **Disconnect Proxy**: Disconnect the proxy from the device.
 - **Get Device**: Get details of a specific device.
@@ -58,13 +59,16 @@ This node exposes the following resources and operations:
 
 ### Manage Task
 - **Run Task**: Run a task on a device.
-  - Supports LLM model selection (fetched from LiteLLM endpoint).
-  - Optional device selection (fetched from API or manual entry).
+  - Supports LLM model selection (fetched from the Mobilerun API).
+  - Device selection (fetched from API or manual entry).
   - Apps selection (fetched from API for dropdown).
   - Structured output support via JSON schema.
   - Optional file attachments.
 - **Run Task and Wait**: Run a task and wait until it is completed, failed, or cancelled.
 - **Stop Task**: Stops a running task.
+
+### Mobilerun Trigger
+Starts a workflow when the selected task or device events happen, for example Task Completed or Task Failed. Activating the workflow registers a webhook in Mobilerun and deactivating it removes the webhook. Every delivery is checked against the webhook signing secret, so requests without a valid signature are rejected. Your n8n instance must be reachable from the internet, and the API key needs full access.
 
 ## Credentials
 
@@ -96,6 +100,10 @@ Reference: `https://docs.mobilerun.ai/api-reference/`
 
 ## Version history
 
+- 1.3.0: Adds Create Device. The Mobilerun Trigger now uses the `/v1/webhooks` API, which changes existing workflows:
+  - It starts on completed and failed tasks only by default. Select the other events in the node if you need them.
+  - The payload has a new shape, so check any expressions that read the trigger output.
+  - Deactivate and activate the workflow again after updating so the new webhook gets registered.
 - 1.0.3: Initial public release of the Tasks node
 
 ## Development checks
