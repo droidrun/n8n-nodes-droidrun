@@ -19,7 +19,7 @@ Pull requests run these checks before release. Regenerate and commit the npm
 lockfile when updating dependencies.
 
 Security overrides live in the root `package.json`, because the n8n package scan does
-not allow them in the published package. They retain the existing dependency major
-versions while selecting patched transitive packages. The n8n workflow development
-version matches the existing node API; consumers continue to provide their own peer
-dependency.
+not allow them in the published package. They select patched transitive packages and
+keep the existing major version where a patched release exists for it. The n8n
+workflow development version matches the existing node API; consumers continue to
+provide their own peer dependency.
