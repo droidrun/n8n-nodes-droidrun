@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20.x"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
           cache: "npm"
 
@@ -23,5 +23,3 @@ jobs:
 
       # publish (triggert prepublishOnly: build + lint)
       - run: npm publish -w @mobilerun/n8n-nodes-mobilerun --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
