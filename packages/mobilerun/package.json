@@ -1,6 +1,6 @@
 {
 	"name": "@mobilerun/n8n-nodes-mobilerun",
-	"version": "1.3.0",
+	"version": "1.3.1",
 	"description": "n8n community node for integrating MobileRun with workflows.",
 	"keywords": [
 		"n8n-community-node-package",
@@ -44,7 +44,8 @@
 		"prepublishOnly": "npm run build && npm run lint"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"!dist/tsconfig.tsbuildinfo"
 	],
 	"n8n": {
 		"n8nNodesApiVersion": 1,
